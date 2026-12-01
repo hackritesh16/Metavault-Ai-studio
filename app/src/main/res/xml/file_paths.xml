@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="vault_exports" path="exports/" />
+    <cache-path name="vault_temp" path="processing/" />
+    <external-files-path name="external_exports" path="MetaVault/" />
+</paths>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shield outer silhouette -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,23 L78,32.5 V54.5 C78,68.8 67.6,80.4 54,85 C40.4,80.4 30,68.8 30,54.5 V32.5 L54,23 Z M54,28.8 L35.5,36.2 V54.2 C35.5,65.4 43.4,74.8 54,78.8 C64.6,74.8 72.5,65.4 72.5,54.2 V36.2 L54,28.8 Z" />
+    <!-- Stylized geometric M inside shield -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40.5,66 V41 L46.2,41 L54,52.8 L61.8,41 L67.5,41 V66 H61.8 V50.6 L54,62.2 L46.2,50.6 V66 Z" />
+</vector>

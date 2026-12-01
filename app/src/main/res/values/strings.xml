@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">MetaVault</string>
+    <string name="app_full_name">MetaVault — Metadata Cleaner &amp; Privacy Vault</string>
+    <string name="app_tagline">Clean • Protect • Stay Private</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_cleaner">Cleaner</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="processing_warning">Processing your file. Please don\'t close the app until this operation finishes.</string>
+    <string name="privacy_offline_badge">100% On-Device • Offline</string>
+    <string name="privacy_disclaimer">Removing embedded metadata improves privacy, but cannot guarantee complete anonymity (for example, visual content, watermarks, or file names may still carry identifying clues).</string>
+</resources>
