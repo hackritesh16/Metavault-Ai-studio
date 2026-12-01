@@ -4,7 +4,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Type-safe navigation routes enforcing strict separation between:
- * - Workflow A (Metadata): Select -> MetadataInspector -> Processing(isCompression=false) -> ResultComparison
+ * - Workflow A (Metadata): Select -> MetadataInspector -> Processing(isCompression=false) -> CopyReady (save options)
+ *   (CopyReady links on to ResultComparison for the full before/after details)
  * - Workflow B (Compression): Select -> CompressionSettings -> Processing(isCompression=true) -> ResultComparison
  * - Workflow C (Batch): Select Multiple -> BatchProcessing
  */
@@ -23,6 +24,9 @@ sealed interface MetaVaultRoute {
 
     @Serializable
     data object ResultComparison : MetaVaultRoute
+
+    @Serializable
+    data object CopyReady : MetaVaultRoute
 
     @Serializable
     data object BatchProcessing : MetaVaultRoute
