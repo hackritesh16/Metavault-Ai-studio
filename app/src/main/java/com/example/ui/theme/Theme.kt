@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.domain.model.AppFontStyle
 import com.example.domain.model.ThemeMode
 
 val LocalGlassPalette = staticCompositionLocalOf { DarkGlassPalette }
@@ -61,15 +62,16 @@ private val MetaVaultLightColorScheme = lightColorScheme(
 )
 
 private val MetaVaultShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(34.dp)
 )
 
 @Composable
 fun MetaVaultTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
+    fontStyle: AppFontStyle = AppFontStyle.INTER,
     reducedMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -80,6 +82,9 @@ fun MetaVaultTheme(
     }
     val colorScheme = if (useDark) MetaVaultDarkColorScheme else MetaVaultLightColorScheme
     val glassPalette = if (useDark) DarkGlassPalette else LightGlassPalette
+    val typography = androidx.compose.runtime.remember(fontStyle) {
+        metaVaultTypographyFor(fontStyle)
+    }
 
     CompositionLocalProvider(
         LocalGlassPalette provides glassPalette,
@@ -87,7 +92,7 @@ fun MetaVaultTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = MetaVaultTypography,
+            typography = typography,
             shapes = MetaVaultShapes,
             content = content
         )

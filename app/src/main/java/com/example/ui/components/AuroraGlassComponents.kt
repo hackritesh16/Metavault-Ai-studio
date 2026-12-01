@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -230,12 +231,13 @@ fun AuroraWallpaperBackground(
 }
 
 /**
- * Translucent frosted-glass card with realistic specular top-left rim border and soft depth.
+ * Translucent iPhone-style frosted liquid-glass card with layered depth gradient,
+ * luminous top-edge specular reflection, inner frost sheen, and refractive rim bevel.
  */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 24.dp,
     elevated: Boolean = false,
     accentBorder: Color? = null,
     onClick: (() -> Unit)? = null,
@@ -244,10 +246,16 @@ fun GlassCard(
 ) {
     val palette = LocalGlassPalette.current
     val shape = RoundedCornerShape(cornerRadius)
-    val fill = if (elevated) palette.glassFillStrong else palette.glassFill
+    val fillTop = if (elevated) palette.glassFillStrong else palette.glassFill
+    val fillBottom = if (elevated) palette.glassFill else palette.glassFillBottom
+
+    val surfaceGradient = Brush.verticalGradient(
+        colors = listOf(fillTop, fillBottom)
+    )
     val borderBrush = Brush.linearGradient(
         colors = listOf(
-            accentBorder?.copy(alpha = 0.62f) ?: palette.glassBorderTop,
+            accentBorder?.copy(alpha = 0.72f) ?: palette.glassBorderTop,
+            accentBorder?.copy(alpha = 0.28f) ?: palette.glassBorderMid,
             palette.glassBorderBottom
         )
     )
@@ -258,8 +266,58 @@ fun GlassCard(
 
     Box(
         modifier = modifier
+            .then(
+                Modifier.background(
+                    color = Color.Transparent,
+                    shape = shape
+                )
+            )
             .clip(shape)
-            .background(fill)
+            .background(surfaceGradient)
+            .then(
+                Modifier.drawBehind {
+                    val cornerPx = cornerRadius.toPx()
+                    // iOS Liquid Glass frosted top specular reflection band
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                palette.glassSheenTop,
+                                palette.glassSheenTop.copy(alpha = 0.04f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = size.height * 0.46f
+                        ),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerPx, cornerPx)
+                    )
+                    // Crisp inner top edge specular catchlight
+                    drawLine(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = if (palette.isDark) 0.42f else 0.90f),
+                                Color.Transparent
+                            )
+                        ),
+                        start = Offset(cornerPx * 0.75f, 1.dp.toPx()),
+                        end = Offset(size.width - cornerPx * 0.75f, 1.dp.toPx()),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                    // Subtle lower refractive caustic bounce
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                (accentBorder ?: palette.accentSecondary).copy(alpha = if (palette.isDark) 0.09f else 0.06f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.86f, size.height * 0.92f),
+                            radius = size.width * 0.55f
+                        ),
+                        radius = size.width * 0.55f,
+                        center = Offset(size.width * 0.86f, size.height * 0.92f)
+                    )
+                }
+            )
             .border(width = 1.dp, brush = borderBrush, shape = shape)
             .then(clickableMod)
             .padding(contentPadding),
@@ -275,7 +333,7 @@ fun AuroraPrimaryButton(
     icon: ImageVector? = null,
     enabled: Boolean = true
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     val gradient = Brush.horizontalGradient(
         colors = if (enabled) listOf(AuroraEmerald, AuroraCyan) else listOf(Color(0xFF475569), Color(0xFF334155))
     )
@@ -289,6 +347,32 @@ fun AuroraPrimaryButton(
         Row(
             modifier = Modifier
                 .background(gradient, shape)
+                .drawBehind {
+                    if (enabled) {
+                        // Liquid-glass top specular gloss across primary CTA
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.36f),
+                                    Color.Transparent
+                                ),
+                                startY = 0f,
+                                endY = size.height * 0.52f
+                            ),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                        )
+                    }
+                }
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = if (enabled) 0.60f else 0.15f),
+                            Color.White.copy(alpha = 0.10f)
+                        )
+                    ),
+                    shape = shape
+                )
                 .padding(horizontal = 20.dp, vertical = 13.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
@@ -322,19 +406,44 @@ fun GlassActionButton(
     enabled: Boolean = true
 ) {
     val palette = LocalGlassPalette.current
+    val shape = RoundedCornerShape(18.dp)
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = palette.glassFillStrong,
             contentColor = palette.textPrimary,
-            disabledContainerColor = palette.glassFill.copy(alpha = 0.45f),
+            disabledContainerColor = palette.glassFill.copy(alpha = 0.40f),
             disabledContentColor = palette.textMuted
         ),
-        border = BorderStroke(1.dp, tint.copy(alpha = if (enabled) 0.45f else 0.15f)),
+        border = BorderStroke(
+            width = 1.dp,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = if (enabled) 0.45f else 0.12f),
+                    tint.copy(alpha = if (enabled) 0.42f else 0.12f),
+                    palette.glassBorderBottom
+                )
+            )
+        ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        modifier = modifier.heightIn(min = 48.dp)
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .drawBehind {
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            palette.glassSheenTop.copy(alpha = if (palette.isDark) 0.16f else 0.55f),
+                            Color.Transparent
+                        ),
+                        startY = 0f,
+                        endY = size.height * 0.5f
+                    ),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                )
+            }
     ) {
         if (icon != null) {
             Icon(
@@ -360,12 +469,29 @@ fun GlassPillBadge(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null
 ) {
+    val palette = LocalGlassPalette.current
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(accentColor.copy(alpha = 0.16f))
-            .border(1.dp, accentColor.copy(alpha = 0.40f), CircleShape)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        accentColor.copy(alpha = if (palette.isDark) 0.24f else 0.18f),
+                        accentColor.copy(alpha = if (palette.isDark) 0.12f else 0.10f)
+                    )
+                )
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.45f),
+                        accentColor.copy(alpha = 0.45f)
+                    )
+                ),
+                shape = CircleShape
+            )
+            .padding(horizontal = 11.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {

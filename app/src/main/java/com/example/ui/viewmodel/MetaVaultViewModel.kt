@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.files.PermissionSummary
 import com.example.data.local.HistoryEntity
 import com.example.di.AppContainer
+import com.example.domain.model.AppFontStyle
 import com.example.domain.model.BatchOperationMode
 import com.example.domain.model.BatchSessionState
 import com.example.domain.model.BrowserViewMode
@@ -902,6 +903,7 @@ class MetaVaultViewModel(
     // ==================== SETTINGS & WALLPAPER ====================
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { container.settingsRepository.updateThemeMode(mode) }
+    fun setFontStyle(style: AppFontStyle) = viewModelScope.launch { container.settingsRepository.updateFontStyle(style) }
     fun setAuroraIntensity(v: Float) = viewModelScope.launch { container.settingsRepository.updateAuroraIntensity(v) }
     fun setWallpaperPreset(p: WallpaperPreset) = viewModelScope.launch { container.settingsRepository.updateWallpaperPreset(p) }
     fun setCustomWallpaperUri(uri: Uri) {

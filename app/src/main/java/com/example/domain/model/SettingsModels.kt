@@ -6,6 +6,14 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System")
 }
 
+enum class AppFontStyle(val label: String, val subtitle: String) {
+    INTER("Inter", "Crisp iOS-style geometric UI"),
+    PLUS_JAKARTA_SANS("Plus Jakarta Sans", "Modern refined editorial"),
+    MANROPE("Manrope", "Smooth futuristic precision"),
+    ROBOTO("Roboto", "Classic clean Android"),
+    NUNITO("Nunito", "Warm rounded clarity")
+}
+
 enum class WallpaperPreset(val label: String) {
     NONE("Aurora Gradient Only"),
     AURORA_NIGHT("Aurora Night"),
@@ -15,11 +23,12 @@ enum class WallpaperPreset(val label: String) {
 
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
+    val fontStyle: AppFontStyle = AppFontStyle.INTER,
     val auroraIntensity: Float = 0.72f,
     val wallpaperPreset: WallpaperPreset = WallpaperPreset.AURORA_NIGHT,
     val customWallpaperUri: String? = null,
-    val wallpaperDimming: Float = 0.22f,
-    val wallpaperBlurDp: Float = 0f,
+    val wallpaperDimming: Float = 0.18f,
+    val wallpaperBlurDp: Float = 6f,
     val animationsEnabled: Boolean = true,
     val defaultOutputFolderName: String = "Downloads/MetaVault",
     val defaultImageQuality: Int = 82,

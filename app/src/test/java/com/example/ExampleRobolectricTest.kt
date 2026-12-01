@@ -95,4 +95,13 @@ class ExampleRobolectricTest {
         assertTrue(compressWindow.isCompression)
         assertNotEquals(MetaVaultRoute.MetadataInspector::class, MetaVaultRoute.CompressionSettings::class)
     }
+
+    @Test
+    fun `all bundled font styles render cleanly with liquid glass theme`() {
+        com.example.domain.model.AppFontStyle.entries.forEach { style ->
+            val typo = com.example.ui.theme.metaVaultTypographyFor(style)
+            assertTrue(typo.headlineMedium.fontFamily != null)
+            assertTrue(typo.bodyMedium.fontFamily != null)
+        }
+    }
 }

@@ -190,6 +190,7 @@ fun MetaVaultApp(
 
     MetaVaultTheme(
         themeMode = settings.themeMode,
+        fontStyle = settings.fontStyle,
         reducedMotion = effectiveReducedMotion
     ) {
         AuroraWallpaperBackground(settings = settings) {
@@ -290,6 +291,7 @@ fun MetaVaultApp(
                                         permissionSummary = permissionSummary,
                                         storageOverview = storageOverview,
                                         onThemeModeChanged = viewModel::setThemeMode,
+                                        onFontStyleChanged = viewModel::setFontStyle,
                                         onAuroraIntensityChanged = viewModel::setAuroraIntensity,
                                         onWallpaperPresetChanged = viewModel::setWallpaperPreset,
                                         onPickCustomWallpaper = {

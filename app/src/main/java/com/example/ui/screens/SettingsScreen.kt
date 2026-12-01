@@ -72,6 +72,7 @@ import coil.request.ImageRequest
 import com.example.BuildConfig
 import com.example.R
 import com.example.data.files.PermissionSummary
+import com.example.domain.model.AppFontStyle
 import com.example.domain.model.FormatCapabilities
 import com.example.domain.model.StorageOverview
 import com.example.domain.model.ThemeMode
@@ -88,6 +89,7 @@ import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.StatusDanger
 import com.example.ui.theme.StatusVerified
 import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.fontFamilyFor
 import kotlin.math.roundToInt
 
 @Composable
@@ -96,6 +98,7 @@ fun SettingsScreen(
     permissionSummary: PermissionSummary,
     storageOverview: StorageOverview,
     onThemeModeChanged: (ThemeMode) -> Unit,
+    onFontStyleChanged: (AppFontStyle) -> Unit,
     onAuroraIntensityChanged: (Float) -> Unit,
     onWallpaperPresetChanged: (WallpaperPreset) -> Unit,
     onPickCustomWallpaper: () -> Unit,
@@ -126,6 +129,10 @@ fun SettingsScreen(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    LicenseBlock("Inter Font", "SIL Open Font License 1.1 (Rasmus Andersson)")
+                    LicenseBlock("Plus Jakarta Sans Font", "SIL Open Font License 1.1 (Tokotype)")
+                    LicenseBlock("Manrope Font", "SIL Open Font License 1.1 (Mikhail Sharanda)")
+                    LicenseBlock("Roboto Font", "Apache License 2.0 (Google LLC)")
                     LicenseBlock("Nunito Font", "SIL Open Font License 1.1 (Vernon Adams & Contributors)")
                     LicenseBlock("JetBrains Mono Font", "SIL Open Font License 1.1 (JetBrains s.r.o.)")
                     LicenseBlock("Apache PDFBox-Android", "Apache License 2.0 (Tom Roush / Apache Software Foundation)")
@@ -240,6 +247,55 @@ fun SettingsScreen(
                                 .weight(1f)
                                 .testTag("settings_theme_${mode.name.lowercase()}")
                         )
+                    }
+                }
+
+                // Font Style Picker (each option previewed in its own real bundled font)
+                HorizontalDivider(color = palette.glassBorderBottom)
+                Text("Font Style", style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppFontStyle.entries.forEach { fontOption ->
+                        val isSelected = settings.fontStyle == fontOption
+                        val previewFamily = fontFamilyFor(fontOption)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (isSelected) AuroraEmerald.copy(alpha = 0.16f)
+                                    else palette.glassFillBottom
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) AuroraEmerald.copy(alpha = 0.65f) else palette.glassBorderBottom,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .clickable { onFontStyleChanged(fontOption) }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag("settings_font_${fontOption.name.lowercase()}"),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = fontOption.label,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = previewFamily),
+                                    color = if (isSelected) AuroraEmerald else palette.textPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = fontOption.subtitle,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = previewFamily),
+                                    color = palette.textSecondary
+                                )
+                            }
+                            Text(
+                                text = "Aa",
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = previewFamily),
+                                color = if (isSelected) AuroraEmerald else palette.textMuted,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
                     }
                 }
 

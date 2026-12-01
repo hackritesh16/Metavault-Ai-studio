@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.domain.model.AppFontStyle
 import com.example.domain.model.ThemeMode
 import com.example.domain.model.UserSettings
 import com.example.domain.model.WallpaperPreset
@@ -24,6 +25,7 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val FONT_STYLE = stringPreferencesKey("font_style")
         val AURORA_INTENSITY = floatPreferencesKey("aurora_intensity")
         val WALLPAPER_PRESET = stringPreferencesKey("wallpaper_preset")
         val CUSTOM_WALLPAPER_URI = stringPreferencesKey("custom_wallpaper_uri")
@@ -41,12 +43,14 @@ class SettingsRepository(private val context: Context) {
         UserSettings(
             themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
                 ?: ThemeMode.DARK,
+            fontStyle = prefs[Keys.FONT_STYLE]?.let { runCatching { AppFontStyle.valueOf(it) }.getOrNull() }
+                ?: AppFontStyle.INTER,
             auroraIntensity = (prefs[Keys.AURORA_INTENSITY] ?: 0.72f).coerceIn(0f, 1f),
             wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() }
                 ?: WallpaperPreset.AURORA_NIGHT,
             customWallpaperUri = prefs[Keys.CUSTOM_WALLPAPER_URI],
-            wallpaperDimming = (prefs[Keys.WALLPAPER_DIMMING] ?: 0.22f).coerceIn(0f, 0.85f),
-            wallpaperBlurDp = (prefs[Keys.WALLPAPER_BLUR_DP] ?: 0f).coerceIn(0f, 24f),
+            wallpaperDimming = (prefs[Keys.WALLPAPER_DIMMING] ?: 0.18f).coerceIn(0f, 0.85f),
+            wallpaperBlurDp = (prefs[Keys.WALLPAPER_BLUR_DP] ?: 6f).coerceIn(0f, 24f),
             animationsEnabled = prefs[Keys.ANIMATIONS_ENABLED] ?: true,
             defaultOutputFolderName = prefs[Keys.DEFAULT_OUTPUT_FOLDER] ?: "Downloads/MetaVault",
             defaultImageQuality = (prefs[Keys.DEFAULT_IMAGE_QUALITY] ?: 82).coerceIn(10, 100),
@@ -58,6 +62,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun updateThemeMode(mode: ThemeMode) {
         context.metaVaultDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun updateFontStyle(style: AppFontStyle) {
+        context.metaVaultDataStore.edit { it[Keys.FONT_STYLE] = style.name }
     }
 
     suspend fun updateAuroraIntensity(value: Float) {

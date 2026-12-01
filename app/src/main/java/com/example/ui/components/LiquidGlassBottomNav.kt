@@ -116,9 +116,13 @@ fun LiquidGlassBottomNav(
     val travelDelta = abs(indicatorPos - indicatorPos.roundToInt())
     val liquidStretch = if (reducedMotion) 0f else (travelDelta * 0.24f).coerceIn(0f, 0.14f)
 
-    val dockShape = RoundedCornerShape(28.dp)
+    val dockShape = RoundedCornerShape(34.dp)
     val dockBorder = Brush.linearGradient(
-        colors = listOf(palette.glassBorderTop, palette.glassBorderBottom)
+        colors = listOf(
+            Color.White.copy(alpha = if (palette.isDark) 0.55f else 0.95f),
+            palette.glassBorderMid,
+            Color.White.copy(alpha = if (palette.isDark) 0.18f else 0.55f)
+        )
     )
 
     Box(
@@ -131,9 +135,40 @@ fun LiquidGlassBottomNav(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(68.dp)
+                .height(70.dp)
                 .clip(dockShape)
-                .background(palette.navDockFill)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(palette.navDockFill, palette.navDockFillBottom)
+                    )
+                )
+                .drawBehind {
+                    // iOS Liquid Glass top specular frost sheen along dock curvature
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = if (palette.isDark) 0.18f else 0.65f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = size.height * 0.48f
+                        ),
+                        cornerRadius = CornerRadius(34.dp.toPx(), 34.dp.toPx())
+                    )
+                    // Subtle luminous top glass rim line
+                    drawLine(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = if (palette.isDark) 0.55f else 0.95f),
+                                Color.Transparent
+                            )
+                        ),
+                        start = Offset(28.dp.toPx(), 1.dp.toPx()),
+                        end = Offset(size.width - 28.dp.toPx(), 1.dp.toPx()),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
                 .border(1.dp, dockBorder, dockShape)
                 .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
@@ -141,48 +176,81 @@ fun LiquidGlassBottomNav(
             val slotWidthDp = maxWidth / tabs.size
             val slotWidthPx = totalWidthPx / tabs.size
 
-            // Sliding Liquid-Glass Capsule Indicator
+            // Sliding iPhone Liquid-Glass Refractive Lens Capsule Indicator
             val extraStretchPx = slotWidthPx * liquidStretch
             val capsuleLeftPx = (indicatorPos * slotWidthPx - extraStretchPx * 0.5f)
                 .coerceIn(0f, (totalWidthPx - slotWidthPx).coerceAtLeast(0f))
             val capsuleWidthDp = slotWidthDp * (1f + liquidStretch)
             val highlightShift = (indicatorPos / (tabs.size - 1).coerceAtLeast(1)).coerceIn(0f, 1f)
+            val capsuleShape = RoundedCornerShape(28.dp)
 
             Box(
                 modifier = Modifier
                     .offset { IntOffset(capsuleLeftPx.roundToInt(), 0) }
                     .width(capsuleWidthDp)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(capsuleShape)
                     .drawBehind {
-                        // Base translucent aurora liquid fill
+                        val cr = CornerRadius(28.dp.toPx(), 28.dp.toPx())
+                        // Clear frosted liquid-glass lens body with prism tint
                         drawRoundRect(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    AuroraEmerald.copy(alpha = if (palette.isDark) 0.26f else 0.20f),
-                                    AuroraCyan.copy(alpha = if (palette.isDark) 0.22f else 0.16f)
-                                ),
-                                start = Offset(size.width * highlightShift * 0.4f, 0f),
-                                end = Offset(size.width, size.height)
+                            brush = Brush.verticalGradient(
+                                colors = if (palette.isDark) {
+                                    listOf(
+                                        Color.White.copy(alpha = 0.24f),
+                                        AuroraCyan.copy(alpha = 0.14f),
+                                        AuroraEmerald.copy(alpha = 0.18f)
+                                    )
+                                } else {
+                                    listOf(
+                                        Color.White.copy(alpha = 0.92f),
+                                        Color(0xD8E8F6FF),
+                                        AuroraEmerald.copy(alpha = 0.16f)
+                                    )
+                                }
                             ),
-                            cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx())
+                            cornerRadius = cr
                         )
-                        // Moving specular top glass reflection responding subtly to motion
+                        // Curved glossy top meniscus reflection (signature iOS Liquid Glass lens)
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = if (palette.isDark) 0.42f else 0.95f),
+                                    Color.Transparent
+                                ),
+                                startY = 0f,
+                                endY = size.height * 0.44f
+                            ),
+                            topLeft = Offset(3.dp.toPx(), 1.5.dp.toPx()),
+                            size = Size(size.width - 6.dp.toPx(), size.height * 0.44f),
+                            cornerRadius = cr
+                        )
+                        // Moving specular glare responding subtly to spring travel
                         val sheenX = size.width * (0.20f + 0.60f * highlightShift)
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(palette.navCapsuleHighlight.copy(alpha = 0.45f), Color.Transparent),
-                                center = Offset(sheenX, size.height * 0.18f),
-                                radius = size.width * 0.65f
+                                colors = listOf(
+                                    palette.navCapsuleHighlight.copy(alpha = if (palette.isDark) 0.55f else 0.85f),
+                                    Color.Transparent
+                                ),
+                                center = Offset(sheenX, size.height * 0.22f),
+                                radius = size.width * 0.62f
                             ),
-                            radius = size.width * 0.65f,
-                            center = Offset(sheenX, size.height * 0.18f)
+                            radius = size.width * 0.62f,
+                            center = Offset(sheenX, size.height * 0.22f)
                         )
-                        // Subtle bottom glow line
+                        // Delicate bottom refraction catchlight
                         drawRoundRect(
-                            color = AuroraEmerald.copy(alpha = 0.65f),
-                            topLeft = Offset(size.width * 0.28f, size.height - 3.dp.toPx()),
-                            size = Size(size.width * 0.44f, 2.5.dp.toPx()),
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    AuroraEmerald.copy(alpha = 0.72f),
+                                    AuroraCyan.copy(alpha = 0.72f),
+                                    Color.Transparent
+                                )
+                            ),
+                            topLeft = Offset(size.width * 0.22f, size.height - 2.5.dp.toPx()),
+                            size = Size(size.width * 0.56f, 2.dp.toPx()),
                             cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
                         )
                     }
@@ -190,11 +258,12 @@ fun LiquidGlassBottomNav(
                         width = 1.dp,
                         brush = Brush.linearGradient(
                             colors = listOf(
-                                palette.navCapsuleHighlight,
-                                AuroraEmerald.copy(alpha = 0.25f)
+                                Color.White.copy(alpha = if (palette.isDark) 0.68f else 0.98f),
+                                AuroraCyan.copy(alpha = 0.35f),
+                                Color.White.copy(alpha = if (palette.isDark) 0.22f else 0.65f)
                             )
                         ),
-                        shape = RoundedCornerShape(22.dp)
+                        shape = capsuleShape
                     )
             )
 
