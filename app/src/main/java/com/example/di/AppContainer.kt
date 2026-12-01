@@ -10,9 +10,9 @@ import com.example.data.local.SettingsRepository
 import com.example.engine.batch.BatchProcessingManager
 import com.example.engine.compression.CompressionEngine
 import com.example.engine.metadata.AudioMetadataEngine
-import com.example.engine.metadata.ImageMetadataEngine
 import com.example.engine.metadata.OfficeMetadataEngine
 import com.example.engine.metadata.PdfMetadataEngine
+import com.example.engine.metadata.RichImageMetadataEngine
 import com.example.engine.metadata.UniversalMetadataEngine
 import com.example.engine.metadata.VerificationEngine
 import com.example.engine.metadata.VideoMetadataEngine
@@ -29,7 +29,8 @@ class AppContainer(context: Context) {
 
     val metadataEngine: UniversalMetadataEngine = UniversalMetadataEngine(
         engines = listOf(
-            ImageMetadataEngine(),
+            // Wraps ImageMetadataEngine: same cleaning/editing, but lists every EXIF tag and readable C2PA details.
+            RichImageMetadataEngine(),
             VideoMetadataEngine(),
             AudioMetadataEngine(),
             PdfMetadataEngine(),
