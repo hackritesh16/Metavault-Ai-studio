@@ -81,6 +81,7 @@ import com.example.ui.components.categoryColor
 import com.example.ui.components.categoryIcon
 import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraEmerald
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.StatusWarning
 import com.example.ui.viewmodel.BrowserUiState
@@ -116,9 +117,9 @@ fun FileBrowserScreen(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
 
         // Top Title & Actions Row
         Row(
@@ -126,12 +127,11 @@ fun FileBrowserScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (inSelectionMode) "${state.selectedUris.size} Selected" else "File Browser",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = palette.textPrimary,
-                    fontWeight = FontWeight.ExtraBold
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = palette.textPrimary
                 )
                 Text(
                     text = "${filtered.size} file(s) visible • Tap to inspect metadata",
@@ -249,7 +249,7 @@ fun FileBrowserScreen(
                     }
                 }
             },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = palette.glassFill,
                 unfocusedContainerColor = palette.glassFill,
@@ -458,7 +458,7 @@ private fun FileListRowCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = "${formatFileSize(file.sizeBytes)} • $dateStr • ${file.sourceLabel}",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
                     color = palette.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

@@ -89,7 +89,8 @@ import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.StatusDanger
 import com.example.ui.theme.StatusVerified
 import com.example.ui.theme.StatusWarning
-import com.example.ui.theme.fontFamilyFor
+import com.example.ui.theme.bodyFontFamilyFor
+import com.example.ui.theme.displayFontFamilyFor
 import kotlin.math.roundToInt
 
 @Composable
@@ -129,6 +130,8 @@ fun SettingsScreen(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    LicenseBlock("Outfit Font", "SIL Open Font License 1.1 (Rodrigo Fuenzalida)")
+                    LicenseBlock("Space Grotesk Font", "SIL Open Font License 1.1 (Florian Karsten)")
                     LicenseBlock("Inter Font", "SIL Open Font License 1.1 (Rasmus Andersson)")
                     LicenseBlock("Plus Jakarta Sans Font", "SIL Open Font License 1.1 (Tokotype)")
                     LicenseBlock("Manrope Font", "SIL Open Font License 1.1 (Mikhail Sharanda)")
@@ -206,20 +209,24 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Settings",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = palette.textPrimary,
-                    fontWeight = FontWeight.ExtraBold
+                    text = "PREFERENCES",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = AuroraCyan
                 )
                 Text(
-                    text = "Customize Aurora Glass, wallpaper, processing, and local privacy.",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "Settings",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = palette.textPrimary
+                )
+                Text(
+                    text = "Customize typography pairings, Liquid Glass wallpaper, processing, and privacy.",
+                    style = MaterialTheme.typography.bodyMedium,
                     color = palette.textSecondary
                 )
             }
@@ -250,48 +257,69 @@ fun SettingsScreen(
                     }
                 }
 
-                // Font Style Picker (each option previewed in its own real bundled font)
+                // Curated Display + Body Typography Pairing Picker
                 HorizontalDivider(color = palette.glassBorderBottom)
-                Text("Font Style", style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Typography Pairing", style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                    Text(
+                        text = "Display headings paired with high-legibility body typography.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary
+                    )
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppFontStyle.entries.forEach { fontOption ->
                         val isSelected = settings.fontStyle == fontOption
-                        val previewFamily = fontFamilyFor(fontOption)
+                        val displayFamily = displayFontFamilyFor(fontOption)
+                        val bodyFamily = bodyFontFamilyFor(fontOption)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(18.dp))
                                 .background(
                                     if (isSelected) AuroraEmerald.copy(alpha = 0.16f)
                                     else palette.glassFillBottom
                                 )
                                 .border(
                                     width = 1.dp,
-                                    color = if (isSelected) AuroraEmerald.copy(alpha = 0.65f) else palette.glassBorderBottom,
-                                    shape = RoundedCornerShape(16.dp)
+                                    color = if (isSelected) AuroraEmerald.copy(alpha = 0.70f) else palette.glassBorderBottom,
+                                    shape = RoundedCornerShape(18.dp)
                                 )
                                 .clickable { onFontStyleChanged(fontOption) }
-                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .padding(horizontal = 14.dp, vertical = 12.dp)
                                 .testTag("settings_font_${fontOption.name.lowercase()}"),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = fontOption.label,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = previewFamily),
-                                    color = if (isSelected) AuroraEmerald else palette.textPrimary,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = fontOption.label,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = displayFamily),
+                                        color = if (isSelected) AuroraEmerald else palette.textPrimary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    GlassPillBadge(
+                                        text = fontOption.pairingTag,
+                                        accentColor = if (isSelected) AuroraEmerald else AuroraCyan
+                                    )
+                                }
                                 Text(
                                     text = fontOption.subtitle,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = previewFamily),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = bodyFamily),
                                     color = palette.textSecondary
                                 )
                             }
+                            Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Aa",
-                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = previewFamily),
+                                style = MaterialTheme.typography.titleLarge.copy(fontFamily = displayFamily),
                                 color = if (isSelected) AuroraEmerald else palette.textMuted,
                                 fontWeight = FontWeight.ExtraBold
                             )

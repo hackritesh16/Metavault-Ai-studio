@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FolderOpen
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.local.HistoryEntity
 import com.example.domain.model.FileCategory
 import com.example.domain.model.StorageOverview
@@ -54,6 +58,7 @@ import com.example.ui.components.categoryColor
 import com.example.ui.components.categoryIcon
 import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraEmerald
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.StatusDanger
 import com.example.ui.theme.StatusVerified
@@ -84,10 +89,10 @@ fun HomeDashboardScreen(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Brand Header
+        // Editorial Brand Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -95,19 +100,20 @@ fun HomeDashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    MetaVaultShieldLogo(size = 46.dp)
+                    MetaVaultShieldLogo(size = 44.dp)
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "MetaVault",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = palette.textPrimary,
-                            fontWeight = FontWeight.ExtraBold
+                            text = "METAVAULT",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = AuroraEmerald,
+                            letterSpacing = 1.4.sp,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Clean • Protect • Stay Private",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.textSecondary
+                            text = "Privacy Vault",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = palette.textPrimary
                         )
                     }
                 }
@@ -119,24 +125,28 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Privacy Status Card
+        // Hero Privacy Vault Bento Card (Clean single-layer glass, hairline metric strip, zero nested clutter)
         item {
             GlassCard(
                 elevated = true,
-                accentBorder = AuroraEmerald,
+                accentBorder = AuroraEmerald.copy(alpha = 0.7f),
+                contentPadding = PaddingValues(18.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(AuroraEmerald.copy(alpha = 0.16f)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -144,22 +154,22 @@ fun HomeDashboardScreen(
                                     imageVector = Icons.Rounded.Shield,
                                     contentDescription = "Privacy Vault Active",
                                     tint = AuroraEmerald,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "On-Device Privacy Vault",
+                                    text = "On-Device Shield",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = palette.textPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = if (storageOverview.connectedFolderCount > 0) {
-                                        "${storageOverview.connectedFolderCount} folder(s) connected • Zero cloud uploads"
+                                        "${storageOverview.connectedFolderCount} folder(s) linked • Zero cloud sync"
                                     } else {
-                                        "Pick any file or connect a folder • Zero cloud uploads"
+                                        "Clean • Protect • Stay Private"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = palette.textSecondary
@@ -175,32 +185,46 @@ fun HomeDashboardScreen(
                         }
                     }
 
-                    // Honest live stats strip
+                    HorizontalDivider(color = palette.glassBorderBottom)
+
+                    // Tabular Monospace Metric Strip (UI/UX Pro Max clean hierarchy)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatChipBox(
-                            label = "Accessible",
+                        VaultMetricItem(
+                            label = "ACCESSIBLE",
                             value = totalAccessible.toString(),
                             accent = AuroraCyan,
                             modifier = Modifier.weight(1f)
                         )
-                        StatChipBox(
-                            label = "Processed",
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(32.dp)
+                                .background(palette.glassBorderBottom)
+                        )
+                        VaultMetricItem(
+                            label = "PROCESSED",
                             value = allHistoryCount.toString(),
                             accent = AuroraEmerald,
                             modifier = Modifier.weight(1f)
                         )
-                        StatChipBox(
-                            label = "Folders",
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(32.dp)
+                                .background(palette.glassBorderBottom)
+                        )
+                        VaultMetricItem(
+                            label = "FOLDERS",
                             value = storageOverview.connectedFolderCount.toString(),
                             accent = palette.accentTertiary,
                             modifier = Modifier.weight(1f)
                         )
                     }
 
-                    // Primary Actions
+                    // Primary Actions Split Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -224,55 +248,86 @@ fun HomeDashboardScreen(
                         )
                     }
 
-                    GlassActionButton(
-                        text = "Browse All Accessible Files",
-                        icon = Icons.Rounded.FolderOpen,
-                        onClick = onBrowseAllClick,
-                        tint = palette.textSecondary,
+                    // Clean lightweight link row instead of a heavy third stacked button
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("home_browse_files_btn")
-                    )
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(onClick = onBrowseAllClick)
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                            .testTag("home_browse_files_btn"),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.FolderOpen,
+                                contentDescription = null,
+                                tint = palette.textSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = "Browse all accessible files",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = palette.textPrimary
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = "Open File Browser",
+                            tint = AuroraCyan,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }
 
-        // Categories Header
+        // Categories Section Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Bottom
             ) {
+                Column {
+                    Text(
+                        text = "LIBRARY",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        text = "File Categories",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary
+                    )
+                }
                 Text(
-                    text = "File Categories",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.textPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = if (totalAccessible == 0) "Connect folder to index" else "$totalAccessible indexed",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.textMuted
+                    text = if (totalAccessible == 0) "Link folder to index" else "$totalAccessible indexed",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily),
+                    color = palette.textSecondary
                 )
             }
         }
 
-        // Category Cards Grid (2 rows + full-width 5th card)
+        // Modern Bento Grid Categories (2x2 vertical Bento tiles + wide Documents banner)
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CategoryDashboardCard(
+                    BentoCategoryTile(
                         category = FileCategory.IMAGE,
                         count = counts[FileCategory.IMAGE] ?: 0,
                         subtitle = "JPG • PNG • WebP",
                         onClick = { onCategoryClick(FileCategory.IMAGE) },
                         modifier = Modifier.weight(1f)
                     )
-                    CategoryDashboardCard(
+                    BentoCategoryTile(
                         category = FileCategory.VIDEO,
                         count = counts[FileCategory.VIDEO] ?: 0,
                         subtitle = "MP4 • MOV",
@@ -282,16 +337,16 @@ fun HomeDashboardScreen(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CategoryDashboardCard(
+                    BentoCategoryTile(
                         category = FileCategory.AUDIO,
                         count = counts[FileCategory.AUDIO] ?: 0,
-                        subtitle = "MP3 • M4A • FLAC • OGG",
+                        subtitle = "MP3 • M4A • FLAC",
                         onClick = { onCategoryClick(FileCategory.AUDIO) },
                         modifier = Modifier.weight(1f)
                     )
-                    CategoryDashboardCard(
+                    BentoCategoryTile(
                         category = FileCategory.PDF,
                         count = counts[FileCategory.PDF] ?: 0,
                         subtitle = "Info Dict • XMP",
@@ -299,7 +354,7 @@ fun HomeDashboardScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                CategoryDashboardCard(
+                WideCategoryTile(
                     category = FileCategory.DOCUMENT,
                     count = counts[FileCategory.DOCUMENT] ?: 0,
                     subtitle = "DOCX • XLSX • PPTX",
@@ -314,8 +369,11 @@ fun HomeDashboardScreen(
             item {
                 val usedBytes = (storageOverview.totalBytes - storageOverview.availableBytes).coerceAtLeast(0L)
                 val usedFraction = (usedBytes.toFloat() / storageOverview.totalBytes.toFloat()).coerceIn(0f, 1f)
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassCard(
+                    contentPadding = PaddingValues(18.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -337,7 +395,7 @@ fun HomeDashboardScreen(
                             }
                             Text(
                                 text = "${formatFileSize(storageOverview.availableBytes)} free",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily),
                                 color = AuroraEmerald
                             )
                         }
@@ -356,12 +414,12 @@ fun HomeDashboardScreen(
                         ) {
                             Text(
                                 text = "Vault Exports: ${formatFileSize(storageOverview.vaultExportsBytes)}",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
                                 color = palette.textSecondary
                             )
                             Text(
-                                text = "Temp Cache: ${formatFileSize(storageOverview.tempCacheBytes)}",
-                                style = MaterialTheme.typography.bodySmall,
+                                text = "Temp: ${formatFileSize(storageOverview.tempCacheBytes)}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
                                 color = palette.textSecondary
                             )
                         }
@@ -370,28 +428,49 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Recent History Section
+        // Recent History Section Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Recent Processing",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.textPrimary,
-                    fontWeight = FontWeight.Bold
-                )
+                Column {
+                    Text(
+                        text = "ACTIVITY",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        text = "Recent Processing",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary
+                    )
+                }
                 if (recentHistory.isNotEmpty()) {
-                    GlassPillBadge(
-                        text = "View All",
-                        accentColor = AuroraCyan,
+                    Row(
                         modifier = Modifier
                             .clip(CircleShape)
                             .clickable(onClick = onViewAllHistoryClick)
-                            .testTag("home_view_all_history")
-                    )
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 12.dp)
+                            .testTag("home_view_all_history"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "View All",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AuroraCyan
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = "View all history",
+                            tint = AuroraCyan,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
         }
@@ -400,26 +479,35 @@ fun HomeDashboardScreen(
             item {
                 GlassCard(
                     onClick = onQuickCleanPickClick,
+                    contentPadding = PaddingValues(20.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.VerifiedUser,
-                            contentDescription = null,
-                            tint = AuroraEmerald.copy(alpha = 0.75f),
-                            modifier = Modifier.size(32.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(AuroraEmerald.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.VerifiedUser,
+                                contentDescription = null,
+                                tint = AuroraEmerald,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                         Text(
                             text = "No processed files yet",
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = palette.textPrimary
                         )
                         Text(
-                            text = "Tap Quick Clean to inspect embedded GPS, camera, author, or document metadata on your device.",
+                            text = "Tap Quick Clean to inspect embedded GPS, camera, author, or document metadata locally.",
                             style = MaterialTheme.typography.bodySmall,
                             color = palette.textSecondary
                         )
@@ -435,7 +523,7 @@ fun HomeDashboardScreen(
 }
 
 @Composable
-private fun StatChipBox(
+private fun VaultMetricItem(
     label: String,
     value: String,
     accent: Color,
@@ -443,29 +531,28 @@ private fun StatChipBox(
 ) {
     val palette = LocalGlassPalette.current
     Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(accent.copy(alpha = 0.11f))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = modifier.padding(horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
             text = value,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = JetBrainsMonoFontFamily),
             color = accent,
-            fontWeight = FontWeight.ExtraBold
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary,
+            color = palette.textMuted,
+            letterSpacing = 0.8.sp,
             maxLines = 1
         )
     }
 }
 
 @Composable
-private fun CategoryDashboardCard(
+private fun BentoCategoryTile(
     category: FileCategory,
     count: Int,
     subtitle: String,
@@ -477,7 +564,70 @@ private fun CategoryDashboardCard(
     GlassCard(
         onClick = onClick,
         accentBorder = accent.copy(alpha = 0.45f),
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(16.dp),
+        modifier = modifier.testTag("category_card_${category.name.lowercase()}")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(accent.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = categoryIcon(category),
+                        contentDescription = category.displayName,
+                        tint = accent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Text(
+                    text = count.toString(),
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = JetBrainsMonoFontFamily),
+                    color = accent,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = category.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WideCategoryTile(
+    category: FileCategory,
+    count: Int,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalGlassPalette.current
+    val accent = categoryColor(category)
+    GlassCard(
+        onClick = onClick,
+        accentBorder = accent.copy(alpha = 0.45f),
+        contentPadding = PaddingValues(16.dp),
         modifier = modifier.testTag("category_card_${category.name.lowercase()}")
     ) {
         Row(
@@ -491,9 +641,9 @@ private fun CategoryDashboardCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(accent.copy(alpha = 0.18f)),
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(accent.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -503,13 +653,12 @@ private fun CategoryDashboardCard(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
                         text = category.displayName,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         color = palette.textPrimary,
-                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -524,9 +673,9 @@ private fun CategoryDashboardCard(
             }
             Text(
                 text = count.toString(),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = JetBrainsMonoFontFamily),
                 color = accent,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -542,7 +691,7 @@ private fun RecentHistoryRow(
     val timeStr = SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(entry.timestampMillis))
     GlassCard(
         onClick = onClick,
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(16.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -560,7 +709,7 @@ private fun RecentHistoryRow(
                     tint = if (isOk) StatusVerified else StatusDanger,
                     modifier = Modifier.size(22.dp)
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
                         text = entry.originalFileName,
@@ -580,9 +729,10 @@ private fun RecentHistoryRow(
                 }
             }
             if (isOk && entry.outputSizeBytes > 0L) {
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = formatFileSize(entry.outputSizeBytes),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily),
                     color = AuroraEmerald
                 )
             }

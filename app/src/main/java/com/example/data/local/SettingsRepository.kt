@@ -44,7 +44,7 @@ class SettingsRepository(private val context: Context) {
             themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
                 ?: ThemeMode.DARK,
             fontStyle = prefs[Keys.FONT_STYLE]?.let { runCatching { AppFontStyle.valueOf(it) }.getOrNull() }
-                ?: AppFontStyle.INTER,
+                ?: AppFontStyle.PLUS_JAKARTA_SANS,
             auroraIntensity = (prefs[Keys.AURORA_INTENSITY] ?: 0.72f).coerceIn(0f, 1f),
             wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() }
                 ?: WallpaperPreset.AURORA_NIGHT,

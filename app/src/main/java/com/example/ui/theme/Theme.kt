@@ -71,7 +71,7 @@ private val MetaVaultShapes = Shapes(
 @Composable
 fun MetaVaultTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
-    fontStyle: AppFontStyle = AppFontStyle.INTER,
+    fontStyle: AppFontStyle = AppFontStyle.PLUS_JAKARTA_SANS,
     reducedMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {

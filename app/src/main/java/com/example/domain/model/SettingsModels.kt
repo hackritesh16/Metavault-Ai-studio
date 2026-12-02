@@ -6,12 +6,46 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System")
 }
 
-enum class AppFontStyle(val label: String, val subtitle: String) {
-    INTER("Inter", "Crisp iOS-style geometric UI"),
-    PLUS_JAKARTA_SANS("Plus Jakarta Sans", "Modern refined editorial"),
-    MANROPE("Manrope", "Smooth futuristic precision"),
-    ROBOTO("Roboto", "Classic clean Android"),
-    NUNITO("Nunito", "Warm rounded clarity")
+enum class AppFontStyle(
+    val label: String,
+    val subtitle: String,
+    val pairingTag: String
+) {
+    PLUS_JAKARTA_SANS(
+        label = "Plus Jakarta + Inter",
+        subtitle = "Editorial display headings paired with crisp UI body",
+        pairingTag = "Pro Max"
+    ),
+    OUTFIT_INTER(
+        label = "Outfit + Inter",
+        subtitle = "Modern iOS glass display paired with clean geometric body",
+        pairingTag = "Glass"
+    ),
+    SPACE_MANROPE(
+        label = "Space Grotesk + Manrope",
+        subtitle = "Futuristic security vault display with smooth body",
+        pairingTag = "Vault"
+    ),
+    INTER(
+        label = "Inter Unified",
+        subtitle = "Pure Apple-inspired geometric sans across all text",
+        pairingTag = "Minimal"
+    ),
+    MANROPE(
+        label = "Manrope Unified",
+        subtitle = "Soft precision sans with airy balanced curves",
+        pairingTag = "Sleek"
+    ),
+    ROBOTO(
+        label = "Roboto Native",
+        subtitle = "Classic high-legibility Android Material typeface",
+        pairingTag = "Classic"
+    ),
+    NUNITO(
+        label = "Nunito Soft",
+        subtitle = "Friendly rounded letterforms with high warmth",
+        pairingTag = "Soft"
+    )
 }
 
 enum class WallpaperPreset(val label: String) {
@@ -23,7 +57,7 @@ enum class WallpaperPreset(val label: String) {
 
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
-    val fontStyle: AppFontStyle = AppFontStyle.INTER,
+    val fontStyle: AppFontStyle = AppFontStyle.PLUS_JAKARTA_SANS,
     val auroraIntensity: Float = 0.72f,
     val wallpaperPreset: WallpaperPreset = WallpaperPreset.AURORA_NIGHT,
     val customWallpaperUri: String? = null,

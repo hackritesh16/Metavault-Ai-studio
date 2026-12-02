@@ -3,6 +3,8 @@ package com.example.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +52,7 @@ import com.example.ui.components.GlassCard
 import com.example.ui.components.GlassPillBadge
 import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.AuroraEmerald
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalGlassPalette
 import com.example.ui.theme.StatusDanger
 import com.example.ui.theme.StatusVerified
@@ -95,20 +98,19 @@ fun HistoryScreen(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Processing History",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = palette.textPrimary,
-                    fontWeight = FontWeight.ExtraBold
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = palette.textPrimary
                 )
                 Text(
                     text = "Stored locally only • No sensitive metadata retained",
@@ -145,7 +147,7 @@ fun HistoryScreen(
                     }
                 }
             },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = palette.glassFill,
                 unfocusedContainerColor = palette.glassFill,
@@ -217,6 +219,7 @@ fun HistoryScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HistoryItemCard(
     entry: HistoryEntity,
@@ -230,10 +233,10 @@ private fun HistoryItemCard(
 
     GlassCard(
         onClick = if (fileAccessible) onClick else null,
-        contentPadding = PaddingValues(14.dp),
+        contentPadding = PaddingValues(16.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -261,7 +264,7 @@ private fun HistoryItemCard(
                         )
                         Text(
                             text = dateStr,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
                             color = palette.textMuted
                         )
                     }
@@ -275,9 +278,9 @@ private fun HistoryItemCard(
                 }
             }
 
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 GlassPillBadge(text = entry.operationType, accentColor = AuroraCyan)
                 GlassPillBadge(
@@ -296,7 +299,7 @@ private fun HistoryItemCard(
                 ) {
                     Text(
                         text = "${formatFileSize(entry.originalSizeBytes)} → ${formatFileSize(entry.outputSizeBytes)}",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily),
                         color = palette.textPrimary,
                         fontWeight = FontWeight.SemiBold
                     )
